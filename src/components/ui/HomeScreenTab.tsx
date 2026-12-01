@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { formatReminderTime, getNextReminder } from '../Reminders'
+import { formatReminderTime, getNextReminder } from '../Reminders';
 
 interface Props {
   patientName: string;
@@ -10,6 +10,7 @@ interface Props {
   onPlayMemoryGame: () => void;
   onOpenMyDay: () => void;
   onOpenMemories: () => void;
+  onLogout?: () => void;
 }
 
 function getGreeting(hour: number) {
@@ -24,6 +25,7 @@ export default function HomeScreenTab({
   onPlayMemoryGame,
   onOpenMyDay,
   onOpenMemories,
+  onLogout,
 }: Props) {
   const [now, setNow] = useState(new Date());
 
@@ -47,8 +49,14 @@ export default function HomeScreenTab({
   const nextReminder = getNextReminder(now);
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.container}>
+        {onLogout && (
+          <Pressable style={styles.logoutBtn} onPress={onLogout} accessibilityRole="button" accessibilityLabel="Log out">
+            <Ionicons name="log-out-outline" size={26} color="#64748b" />
+          </Pressable>
+        )}
+
         <View style={styles.header}>
           {photoUri ? (
             <Image source={{ uri: photoUri }} style={styles.avatar} />
@@ -84,37 +92,37 @@ export default function HomeScreenTab({
         </View>
 
         <View style={styles.actions}>
-        <Pressable
-          onPress={onPlayMemoryGame}
-          accessibilityRole="button"
-          accessibilityLabel="Play Memory Game"
-          style={({ pressed }) => [styles.playBtn, pressed && styles.playBtnPressed]}
-        >
-          <Ionicons name="game-controller" size={56} color="#ffffff" />
-          <Text style={styles.playText}>Play Memory Game</Text>
-        </Pressable>
+          <Pressable
+            onPress={onPlayMemoryGame}
+            accessibilityRole="button"
+            accessibilityLabel="Play Memory Game"
+            style={({ pressed }) => [styles.playBtn, pressed && styles.playBtnPressed]}
+          >
+            <Ionicons name="game-controller" size={56} color="#ffffff" />
+            <Text style={styles.playText}>Play Memory Game</Text>
+          </Pressable>
 
-        <View style={styles.secondaryRow}>
-        <Pressable
-          onPress={onOpenMyDay}
-          accessibilityRole="button"
-          accessibilityLabel="My Day"
-          style={styles.myDayBtn}
-        >
-          <Ionicons name="calendar" size={30} color="#2563eb" />
-          <Text style={styles.myDayText}>My Day</Text>
-        </Pressable>
+          <View style={styles.secondaryRow}>
+            <Pressable
+              onPress={onOpenMyDay}
+              accessibilityRole="button"
+              accessibilityLabel="My Day"
+              style={styles.myDayBtn}
+            >
+              <Ionicons name="calendar" size={30} color="#2563eb" />
+              <Text style={styles.myDayText}>My Day</Text>
+            </Pressable>
 
-        <Pressable
-          onPress={onOpenMemories}
-          accessibilityRole="button"
-          accessibilityLabel="My Memories"
-          style={styles.myDayBtn}
-        >
-          <Ionicons name="images" size={30} color="#2563eb" />
-          <Text style={styles.myDayText}>My Memories</Text>
-        </Pressable>
-        </View>
+            <Pressable
+              onPress={onOpenMemories}
+              accessibilityRole="button"
+              accessibilityLabel="My Memories"
+              style={styles.myDayBtn}
+            >
+              <Ionicons name="images" size={30} color="#2563eb" />
+              <Text style={styles.myDayText}>My Memories</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </SafeAreaView>
@@ -124,6 +132,7 @@ export default function HomeScreenTab({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#eff6ff' },
   container: { flex: 1, alignItems: 'center', justifyContent: 'space-between', padding: 24 },
+  logoutBtn: { position: 'absolute', top: 8, right: 8, padding: 8, zIndex: 1 },
   header: { alignItems: 'center', marginTop: 16 },
   avatar: { width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: '#2563eb' },
   avatarFallback: { backgroundColor: '#bfdbfe', alignItems: 'center', justifyContent: 'center' },
@@ -133,17 +142,6 @@ const styles = StyleSheet.create({
   dateBox: { alignItems: 'center' },
   time: { fontSize: 36, fontWeight: '600', color: '#1e3a8a' },
   date: { fontSize: 20, color: '#334155', marginTop: 4, textAlign: 'center' },
-  playBtn: {
-    width: '100%',
-    minHeight: 140,
-    backgroundColor: '#2563eb',
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-    elevation: 6,
-  },
-  playBtnPressed: { backgroundColor: '#1d4ed8' },
   reminderCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -159,6 +157,18 @@ const styles = StyleSheet.create({
   reminderTitle: { fontSize: 22, fontWeight: 'bold', color: '#78350f' },
   reminderTime: { fontSize: 22, fontWeight: 'bold', color: '#78350f', marginLeft: 8 },
   actions: { width: '100%' },
+  playBtn: {
+    width: '100%',
+    minHeight: 140,
+    backgroundColor: '#2563eb',
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+    elevation: 6,
+  },
+  playBtnPressed: { backgroundColor: '#1d4ed8' },
+  playText: { fontSize: 30, fontWeight: 'bold', color: '#ffffff', marginTop: 10 },
   secondaryRow: { flexDirection: 'row' },
   myDayBtn: {
     flex: 1,
@@ -174,5 +184,4 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   myDayText: { fontSize: 22, fontWeight: 'bold', color: '#2563eb', marginTop: 4, textAlign: 'center' },
-  playText: { fontSize: 30, fontWeight: 'bold', color: '#ffffff', marginTop: 10 },
 });

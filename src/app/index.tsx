@@ -1,5 +1,5 @@
 import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Alert, Platform, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -15,6 +15,9 @@ import HomeScreenTab from '@/components/ui/HomeScreenTab';
 import MyDayScreenTab from '@/components/ui/MyDayScreenTab';
 import MemoriesScreenTab from '@/components/ui/MemoriesScreenTab';
 import { router } from 'expo-router';
+import { signOut } from 'firebase/auth';
+import { auth } from '../../libs/firebase';
+
 
 
 
@@ -46,6 +49,12 @@ export default function HomeScreen() {
   onPlayMemoryGame={() => router.navigate('/game')}
   onOpenMyDay={() => router.navigate('/my-day')}
   onOpenMemories={() => router.navigate('/memories')}
+  onLogout={() =>
+  Alert.alert('Log out?', 'You will need to log in again.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Log out', style: 'destructive', onPress: () => signOut(auth) },
+  ])
+}
 />
     </SafeAreaProvider>
   );

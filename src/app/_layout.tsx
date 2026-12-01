@@ -1,5 +1,12 @@
-import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+
+import LoginScreen from '@/components/ui/LoginScreen';
+import { auth } from '../../libs/firebase';
+import RegisterScreen from './../components/ui/RegistrationScreen';
 
 const TAB_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   index: 'home',
@@ -9,6 +16,36 @@ const TAB_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 };
 
 export default function RootLayout() {
+  // All hooks at the top level, never inside useEffect
+  const [user, setUser] = useState<User | null>(null);
+  const [ready, setReady] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
+
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, (u) => {
+        setUser(u);
+        setReady(true);
+      }),
+    []
+  );
+
+  if (!ready) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: '#eff6ff' }}>
+        <ActivityIndicator size="large" color="#2563eb" />
+      </View>
+    );
+  }
+
+  if (!user) {
+    return showRegister ? (
+      <RegisterScreen onRegistered={() => {}} onGoToLogin={() => setShowRegister(false)} />
+    ) : (
+      <LoginScreen onGoToRegister={() => setShowRegister(true)} />
+    );
+  }
+
   return (
     <Tabs
       screenOptions={({ route }) => ({
