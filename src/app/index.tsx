@@ -17,8 +17,10 @@ import MemoriesScreenTab from '@/components/ui/MemoriesScreenTab';
 import { router } from 'expo-router';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../libs/firebase';
+import { useProfile } from '@/components/Session';
+import CaregiverDashboard from './../components/CaregiverDashboard';
 
-
+console.log("Appp started");
 
 
 function getDevMenuHint() {
@@ -41,11 +43,14 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
+  const profile = useProfile();
+  if (profile?.role === 'caregiver') return <CaregiverDashboard />;
+
   return (
-     <SafeAreaProvider style={styles.safeArea}>
+    <SafeAreaProvider style={styles.safeArea}>
       <StatusBar style="dark" />
-     <HomeScreenTab
-  patientName="John Doe"
+      <HomeScreenTab
+        patientName={profile?.username ?? 'John Doe'} 
   onPlayMemoryGame={() => router.navigate('/game')}
   onOpenMyDay={() => router.navigate('/my-day')}
   onOpenMemories={() => router.navigate('/memories')}

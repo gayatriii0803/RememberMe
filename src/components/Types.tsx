@@ -41,3 +41,28 @@ export interface DifficultyConfig {
   pairs: number;    // number of pairs in the deck
   columns: number;  // grid columns
 }
+
+export type Role = 'patient' | 'caregiver';
+
+export interface UserProfile {
+  username: string;
+  email: string;
+  age: number;
+  role: Role;
+}
+
+export interface PatientInfo {
+  name: string;
+  age: number;
+  bloodGroup: string;
+  emergencyContact: string;
+  notes: string;
+  photoUri?: string;
+}
+
+export interface GameSession {
+  date: string; // "YYYY-MM-DD"
+  difficulty: Difficulty;
+  moves: number;
+  seconds: number;
+}
